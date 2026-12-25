@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virasat Noor — Complete V2 System Architecture &amp; Diagrams</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #4f46e5;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-3: #0891b2;
+      --chart-4: #9333ea;
+    }
+    html[data-theme="dark"] {
+      --background: #090d16;
+      --content: #0f172a;
+      --card: #161f33;
+      --border: #2b3954;
+      --card-border: #233049;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #6366f1;
+      --primary-foreground: #ffffff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-3: #06b6d4;
+      --chart-4: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .subcard { background: var(--content); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); color: var(--muted-foreground); }
+    .badge-primary { border-color: var(--primary); color: var(--primary); }
+    .badge-success { border-color: var(--success); color: var(--success); }
+    .badge-warn { border-color: var(--warning); color: var(--warning); }
+    .badge-err { border-color: var(--error); color: var(--error); }
+    h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 4px 0; font-size: 18px; font-weight: 700; }
+    p.sub { margin: 0; font-size: 13px; color: var(--muted-foreground); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      cursor: pointer;
+      background: var(--content);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 140ms ease;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .tabs {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .tab-btn {
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted-foreground);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 140ms ease;
+    }
+    .tab-btn.active { background: var(--primary); color: var(--primary-foreground); }
+    .tab-panel.hidden { display: none; }
+    .svg-wrap { width: 100%; overflow-x: auto; background: var(--content); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; }
+    .svg-wrap svg { width: 100%; min-width: 860px; height: auto; display: block; }
+    .svg-node { cursor: pointer; transition: opacity 140ms ease; }
+    .svg-node:hover { opacity: 0.85; }
+    .svg-label { font-size: 13px; font-weight: 600; fill: var(--foreground); }
+    .svg-sub { font-size: 12px; fill: var(--muted-foreground); }
+    .svg-edge-label { font-size: 12px; font-weight: 500; fill: var(--muted-foreground); }
+    .svg-zone-title { font-size: 13px; font-weight: 700; fill: var(--foreground); }
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary); margin: 10px 0 6px 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+    .codebox { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 8px 10px; margin-top: 4px; word-break: break-word; }
+    .print-title { display: none; }
+    @media print {
+      :root, html[data-theme="dark"] {
+        --background: #ffffff;
+        --content: #f8fafc;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --card-border: #e2e8f0;
+        --foreground: #0f172a;
+        --muted-foreground: #475569;
+        --primary: #4f46e5;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+      }
+      .no-print { display: none !important; }
+      .tab-panel { display: block !important; page-break-after: always; margin-bottom: 24px; }
+      .tab-panel.hidden { display: block !important; }
+      .svg-wrap { overflow: visible !important; }
+      .svg-wrap svg { min-width: 0 !important; width: 100% !important; }
+      .card { border: 1px solid #cbd5e1; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card header">
+      <div style="min-width:0; flex:1;">
+        <div class="badges">
+          <span class="badge badge-primary">V3 MASTER ARCHITECTURE</span>
+          <span class="badge badge-success">₹0 Free Pilot (1–3 Studios)</span>
+          <span class="badge">Oracle 2 OCPU · 12GB + R2 10GB</span>
+        </div>
+        <h1>Virasat Noor — Complete V3 Production &amp; ₹0-Launch Architecture</h1>
+        <p class="sub">Interactive offline documentation suite. Includes HLD, LLD, 22-Table ERD, Math Proofs, Security, Deployment, and Roadmap.</p>
+      </div>
+      <div class="actions no-print">
+        <button id="theme-toggle" class="btn" type="button">Switch Light/Dark</button>
+        <button onclick="window.print()" class="btn btn-primary" type="button">Save / Print All as PDF</button>
+      </div>
+    </header>
+
+    <nav class="tabs no-print" id="tabs-nav" aria-label="Architecture views">
+      <button data-tab="hld" class="tab-btn active">1. HLD</button>
+      <button data-tab="lld" class="tab-btn">2. Backend LLD</button>
+      <button data-tab="erd" class="tab-btn">3. ERD (2 Views · 22 Tables)</button>
+      <button data-tab="sequence" class="tab-btn">4. Upload &amp; Worker Flow</button>
+      <button data-tab="security" class="tab-btn">5. Security (9 Threats)</button>
+      <button data-tab="states" class="tab-btn">6. State Machines (2 Views)</button>
+      <button data-tab="deploy" class="tab-btn">7. ₹0 Deployment Topology</button>
+      <button data-tab="roadmap" class="tab-btn">8. 6-Sprint Roadmap</button>
+      <button data-tab="math" class="tab-btn">9. Capacity &amp; Cost Math</button>
+      <button data-tab="audit" class="tab-btn">V1→V3 Audit (11 Fixes)</button>
+    </nav>
+
+    <!-- 1. HLD -->
+    <section id="panel-hld" class="tab-panel card">
+      <div class="section-head">
+        <div>
+          <h2>1. High-Level Architecture (HLD V2)</h2>
+          <p class="sub">Click any diagram component below to inspect Role, Why This, Why NOT Alternatives, and V2 Upgrades.</p>
+        </div>
+        <span class="badge badge-primary no-print">Click Nodes to Inspect</span>
+      </div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 615" role="img" aria-label="High Level Architecture V2">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/></marker>
+            <marker id="arrow-primary" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/></marker>
+            <marker id="arrow-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)"/></marker>
+          </defs>
+
+          <g class="svg-node" data-hld="clients">
+            <rect x="20" y="18" width="180" height="68" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="110" y="46" text-anchor="middle" class="svg-label">Super Admin Web</text>
+            <text x="110" y="66" text-anchor="middle" class="svg-sub">Next.js · Plans &amp; Audit</text>
+
+            <rect x="215" y="18" width="200" height="68" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="315" y="46" text-anchor="middle" class="svg-label">Photographer Web</text>
+            <text x="315" y="66" text-anchor="middle" class="svg-sub">Next.js · Folder Uploader</text>
+
+            <rect x="430" y="18" width="205" height="68" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="532" y="46" text-anchor="middle" class="svg-label">Client Proofing UI</text>
+            <text x="532" y="66" text-anchor="middle" class="svg-sub">Mobile Web (Phase 2: Expo)</text>
+          </g>
+
+          <g class="svg-node" data-hld="studiosync">
+            <rect x="745" y="18" width="215" height="68" rx="10" fill="var(--card)" stroke="var(--chart-3)" stroke-width="2"/>
+            <text x="852" y="46" text-anchor="middle" class="svg-label">Studio Sync Desktop</text>
+            <text x="852" y="66" text-anchor="middle" class="svg-sub">Tauri 2 + Rust + SQLite</text>
+            <rect x="745" y="128" width="215" height="66" rx="10" fill="var(--card)" stroke="var(--border)" stroke-dasharray="5 3" stroke-width="1.5"/>
+            <text x="852" y="155" text-anchor="middle" class="svg-label">Local 100GB Originals</text>
+            <text x="852" y="175" text-anchor="middle" class="svg-sub">Strictly Read-Only Source</text>
+          </g>
+          <line x1="852" y1="86" x2="852" y2="126" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="4 3"/>
+
+          <g class="svg-node" data-hld="edge">
+            <rect x="20" y="128" width="335" height="66" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+            <text x="187" y="155" text-anchor="middle" class="svg-label">Cloudflare Edge (API &amp; Web)</text>
+            <text x="187" y="175" text-anchor="middle" class="svg-sub">DNS · TLS · WAF · Rate Limit Shield</text>
+          </g>
+
+          <g class="svg-node" data-hld="mediaworker">
+            <rect x="375" y="128" width="260" height="66" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="2"/>
+            <text x="505" y="155" text-anchor="middle" class="svg-label">Media Cache / Edge Worker</text>
+            <text x="505" y="175" text-anchor="middle" class="svg-sub">Day-1: 15m Bucket · Scale: Edge</text>
+          </g>
+
+          <line x1="110" y1="86" x2="110" y2="126" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="270" y1="86" x2="220" y2="126" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="470" y1="86" x2="320" y2="126" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="532" y1="86" x2="532" y2="126" stroke="var(--success)" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <path d="M 745 68 L 692 68 L 692 114 L 250 114 L 250 126" fill="none" stroke="var(--muted-foreground)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+          <g class="svg-node" data-hld="api">
+            <rect x="20" y="236" width="590" height="128" rx="12" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+            <rect x="20" y="236" width="6" height="128" rx="3" fill="var(--primary)"/>
+            <text x="40" y="262" class="svg-label">Control Plane: apps/api (Node 22 + Express 5 + TypeScript)</text>
+            <text x="40" y="283" class="svg-sub">Modules: auth · admin · studios · clients · projects · uploads · photos · selections · sync</text>
+            <text x="40" y="305" class="svg-sub">Funnel: requestId → helmet/cors → rateLimit → JWT → tenant(studio_id) → liveSub → Zod</text>
+            <text x="40" y="327" class="svg-sub">Pool budget: max 15 conns · Issues HMAC Media Tokens &amp; R2 Presigned Multipart URLs</text>
+            <text x="40" y="348" class="svg-sub">Reaper cron: aborts expired upload_sessions &amp; releases bytes_reserved</text>
+          </g>
+          <line x1="187" y1="194" x2="187" y2="234" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+
+          <g class="svg-node" data-hld="postgres">
+            <rect x="20" y="406" width="320" height="100" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="2"/>
+            <rect x="20" y="406" width="6" height="100" rx="3" fill="var(--success)"/>
+            <text x="38" y="432" class="svg-label">PostgreSQL 16 + Prisma + PITR</text>
+            <text x="38" y="454" class="svg-sub">22 Tables (project_reviewers, idempotency)</text>
+            <text x="38" y="474" class="svg-sub">pg-boss Queue · Keyset Cursor Indexes</text>
+            <text x="38" y="494" class="svg-sub">PgBouncer &gt;100 conns · Restore drill</text>
+          </g>
+
+          <g class="svg-node" data-hld="worker">
+            <rect x="360" y="406" width="275" height="100" rx="12" fill="var(--card)" stroke="var(--chart-4)" stroke-width="2"/>
+            <rect x="360" y="406" width="6" height="100" rx="3" fill="var(--chart-4)"/>
+            <text x="378" y="432" class="svg-label">apps/worker (Node + Sharp)</text>
+            <text x="378" y="454" class="svg-sub">Pool: 10 · teamSize 2-4 · sharp(1)</text>
+            <text x="378" y="474" class="svg-sub">Magic-bytes → Watermark + Thumb</text>
+            <text x="378" y="494" class="svg-sub">READY/FAILED Quota Reconcile</text>
+          </g>
+
+          <line x1="187" y1="364" x2="187" y2="404" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#arrow-primary)" marker-start="url(#arrow-primary)"/>
+          <line x1="340" y1="456" x2="358" y2="456" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+
+          <g class="svg-node" data-hld="r2">
+            <rect x="20" y="532" width="940" height="66" rx="12" fill="var(--card)" stroke="var(--warning)" stroke-width="2"/>
+            <text x="40" y="558" class="svg-label">Data Plane: Cloudflare R2 (10 GB Free · 1M Class A · 10M Class B · $0 Egress · 24h Multipart Lifecycle)</text>
+            <text x="40" y="580" class="svg-sub">masters/ (450KB 2560px WebP) | previews/ (250KB watermarked) | thumbnails/ (35KB) | deliverables/ | backups/ (pg_dump)</text>
+          </g>
+
+          <path d="M 635 161 L 656 161 L 656 530" fill="none" stroke="var(--success)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+          <rect x="615" y="290" width="96" height="40" rx="6" fill="var(--card)" stroke="var(--success)" stroke-width="1"/>
+          <text x="663" y="308" text-anchor="middle" class="svg-edge-label">Cache Miss</text>
+          <text x="663" y="323" text-anchor="middle" class="svg-sub">(Private R2)</text>
+
+          <path d="M 340 86 L 340 100 L 728 100 L 728 228 L 845 228 L 845 530" fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-warn)"/>
+          <rect x="748" y="346" width="194" height="42" rx="6" fill="var(--card)" stroke="var(--warning)" stroke-width="1"/>
+          <text x="845" y="364" text-anchor="middle" class="svg-edge-label">Direct Multipart PUT</text>
+          <text x="845" y="380" text-anchor="middle" class="svg-sub">(Bypasses API &amp; Worker)</text>
+
+          <line x1="498" y1="506" x2="498" y2="530" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+        </svg>
+      </div>
+      <div class="subcard no-print" style="margin-top:14px;">
+        <div class="kicker" style="margin-top:0;">Node Inspector — Click any box above</div>
+        <div id="hld-inspector-body" class="sub">Select any component above to inspect its role, rationale, and rejected alternatives.</div>
+      </div>
+    </section>
+
+    <!-- 2. BACKEND LLD -->
+    <section id="panel-lld" class="tab-panel card hidden">
+      <div class="section-head">
+        <div>
+          <h2>2. Backend Module Layers (LLD V2)</h2>
+          <p class="sub">Unidirectional dependency graph: Service stays Express-free so apps/worker reuses domain logic cleanly.</p>
+        </div>
+      </div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 960 390" role="img" aria-label="Backend Module Layers LLD">
+          <defs><marker id="lld-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/></marker></defs>
+          <rect x="20" y="20" width="290" height="64" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="165" y="45" text-anchor="middle" class="svg-label">1. Middleware Funnel</text>
+          <text x="165" y="66" text-anchor="middle" class="svg-sub">reqId · helmet · rate · auth · tenant · liveSub</text>
+
+          <rect x="355" y="20" width="250" height="64" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="480" y="45" text-anchor="middle" class="svg-label">2. Route + Zod Validator</text>
+          <text x="480" y="66" text-anchor="middle" class="svg-sub">HTTP mapping &amp; fail-fast schema</text>
+
+          <rect x="650" y="20" width="290" height="64" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="795" y="45" text-anchor="middle" class="svg-label">3. Controller (Thin Adapter)</text>
+          <text x="795" y="66" text-anchor="middle" class="svg-sub">Unpack req → Service → JSON envelope</text>
+
+          <rect x="340" y="114" width="600" height="190" rx="12" fill="none" stroke="var(--primary)" stroke-width="1.6" stroke-dasharray="6 4"/>
+          <text x="358" y="135" class="svg-label">4. Framework-Free Zone (ZERO Express imports allowed)</text>
+
+          <rect x="360" y="150" width="270" height="70" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="495" y="178" text-anchor="middle" class="svg-label">Domain Service</text>
+          <text x="495" y="200" text-anchor="middle" class="svg-sub">Business Rules · ACID Tx · Locks</text>
+
+          <rect x="360" y="234" width="270" height="56" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.5"/>
+          <text x="495" y="258" text-anchor="middle" class="svg-label">Repository (Prisma / Raw SQL)</text>
+          <text x="495" y="276" text-anchor="middle" class="svg-sub">Every query scoped by studio_id</text>
+
+          <rect x="665" y="150" width="255" height="70" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.5"/>
+          <text x="792" y="178" text-anchor="middle" class="svg-label">Infra Adapters</text>
+          <text x="792" y="200" text-anchor="middle" class="svg-sub">R2 S3Client · pg-boss · AuditLog</text>
+
+          <rect x="20" y="150" width="290" height="68" rx="10" fill="var(--card)" stroke="var(--chart-4)" stroke-width="1.8"/>
+          <text x="165" y="176" text-anchor="middle" class="svg-label">apps/worker (Separate Process)</text>
+          <text x="165" y="198" text-anchor="middle" class="svg-sub">Reuses Service + Infra Adapters</text>
+
+          <rect x="20" y="234" width="290" height="56" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="165" y="258" text-anchor="middle" class="svg-label">shared/ (Errors · Pino · Env)</text>
+          <text x="165" y="276" text-anchor="middle" class="svg-sub">Imported by all layers (clean DAG)</text>
+
+          <rect x="20" y="324" width="920" height="50" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="480" y="346" text-anchor="middle" class="svg-label">9 Domain Modules Inside apps/api/src/modules/ (Same 4 Layers Each)</text>
+          <text x="480" y="364" text-anchor="middle" class="svg-sub">auth · admin · studios · clients · projects · uploads · photos · selections · sync</text>
+
+          <line x1="310" y1="52" x2="353" y2="52" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#lld-arr)"/>
+          <line x1="605" y1="52" x2="648" y2="52" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#lld-arr)"/>
+          <path d="M 795 84 L 795 102 L 495 102 L 495 148" fill="none" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#lld-arr)"/>
+          <line x1="495" y1="220" x2="495" y2="232" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#lld-arr)"/>
+          <line x1="630" y1="185" x2="663" y2="185" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#lld-arr)"/>
+          <line x1="310" y1="185" x2="358" y2="185" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#lld-arr)"/>
+          <line x1="310" y1="262" x2="358" y2="262" stroke="var(--muted-foreground)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#lld-arr)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. ERD (2 VIEWS COVERING ALL 22 TABLES) -->
+    <section id="panel-erd" class="tab-panel card hidden">
+      <div class="section-head">
+        <div>
+          <h2>3. Database ER Diagram — Two Complete Views Covering All 22 Tables</h2>
+          <p class="sub">All 22 V2 PostgreSQL tables mapped cleanly across View A &amp; View B. Click any table to inspect columns &amp; indexes.</p>
+        </div>
+        <span class="badge badge-success">22 / 22 Tables</span>
+      </div>
+
+      <div class="kicker">View A (10 Tables) — Platform, Identity, Tenancy, Billing, Devices, Idempotency &amp; Audit</div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 465" role="img" aria-label="ERD View A">
+          <defs><marker id="erdA-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/></marker></defs>
+          <g class="svg-node" data-table="subscription_plans">
+            <rect x="20" y="20" width="205" height="96" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="122" y="42" text-anchor="middle" class="svg-label">SUBSCRIPTION_PLANS</text>
+            <line x1="20" y1="50" x2="225" y2="50" stroke="var(--card-border)"/>
+            <text x="30" y="68" class="svg-sub">PK id (uuid) · UK code</text>
+            <text x="30" y="86" class="svg-sub">billing_cycle · price_inr</text>
+            <text x="30" y="104" class="svg-sub">storage_limit_bytes · grace</text>
+          </g>
+          <g class="svg-node" data-table="studios">
+            <rect x="275" y="20" width="220" height="96" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+            <text x="385" y="42" text-anchor="middle" class="svg-label">STUDIOS (Root Tenant)</text>
+            <line x1="275" y1="50" x2="495" y2="50" stroke="var(--card-border)"/>
+            <text x="285" y="68" class="svg-sub">PK id (uuid) · UK slug</text>
+            <text x="285" y="86" class="svg-sub">timezone · watermark_config</text>
+            <text x="285" y="104" class="svg-sub">status (ACTIVE/SUSPENDED)</text>
+          </g>
+          <g class="svg-node" data-table="users">
+            <rect x="545" y="20" width="220" height="96" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+            <text x="655" y="42" text-anchor="middle" class="svg-label">USERS</text>
+            <line x1="545" y1="50" x2="765" y2="50" stroke="var(--card-border)"/>
+            <text x="555" y="68" class="svg-sub">PK id · UK email / username</text>
+            <text x="555" y="86" class="svg-sub">password_hash (Argon2id)</text>
+            <text x="555" y="104" class="svg-sub">role · must_reset_password</text>
+          </g>
+          <g class="svg-node" data-table="devices">
+            <rect x="800" y="20" width="160" height="96" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="880" y="42" text-anchor="middle" class="svg-label">DEVICES</text>
+            <line x1="800" y1="50" x2="960" y2="50" stroke="var(--card-border)"/>
+            <text x="810" y="68" class="svg-sub">PK id · FK user_id</text>
+            <text x="810" y="86" class="svg-sub">device_type</text>
+            <text x="810" y="104" class="svg-sub">name · last_seen_at</text>
+          </g>
+
+          <g class="svg-node" data-table="subscriptions">
+            <rect x="20" y="172" width="205" height="98" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="1.6"/>
+            <text x="122" y="194" text-anchor="middle" class="svg-label">SUBSCRIPTIONS</text>
+            <line x1="20" y1="202" x2="225" y2="202" stroke="var(--card-border)"/>
+            <text x="30" y="220" class="svg-sub">PK id · FK studio_id, plan_id</text>
+            <text x="30" y="238" class="svg-sub">status · starts_at · ends_at</text>
+            <text x="30" y="256" class="svg-sub">grace_until · superseded_by</text>
+          </g>
+          <g class="svg-node" data-table="studio_members">
+            <rect x="265" y="172" width="205" height="98" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="367" y="194" text-anchor="middle" class="svg-label">STUDIO_MEMBERS</text>
+            <line x1="265" y1="202" x2="470" y2="202" stroke="var(--card-border)"/>
+            <text x="275" y="220" class="svg-sub">PK id (uuid)</text>
+            <text x="275" y="238" class="svg-sub">FK studio_id · FK user_id</text>
+            <text x="275" y="256" class="svg-sub">UK(studio_id,user_id) · role</text>
+          </g>
+          <g class="svg-node" data-table="storage_usage">
+            <rect x="500" y="172" width="205" height="98" rx="8" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
+            <text x="602" y="194" text-anchor="middle" class="svg-label">STORAGE_USAGE (V2)</text>
+            <line x1="500" y1="202" x2="705" y2="202" stroke="var(--card-border)"/>
+            <text x="510" y="220" class="svg-sub">PK/FK studio_id (1:1)</text>
+            <text x="510" y="238" class="svg-sub">bytes_used · bytes_reserved</text>
+            <text x="510" y="256" class="svg-sub">photo_count · CHECK &gt;= 0</text>
+          </g>
+          <g class="svg-node" data-table="refresh_tokens">
+            <rect x="745" y="172" width="215" height="98" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="852" y="194" text-anchor="middle" class="svg-label">REFRESH_TOKENS</text>
+            <line x1="745" y1="202" x2="960" y2="202" stroke="var(--card-border)"/>
+            <text x="755" y="220" class="svg-sub">PK id · FK user_id</text>
+            <text x="755" y="238" class="svg-sub">UK token_hash (SHA-256)</text>
+            <text x="755" y="256" class="svg-sub">family_id · revoked_at</text>
+          </g>
+
+          <g class="svg-node" data-table="audit_logs">
+            <rect x="265" y="334" width="285" height="104" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="407" y="356" text-anchor="middle" class="svg-label">AUDIT_LOGS</text>
+            <line x1="265" y1="364" x2="550" y2="364" stroke="var(--card-border)"/>
+            <text x="275" y="382" class="svg-sub">PK id · FK actor_user_id · FK studio_id?</text>
+            <text x="275" y="400" class="svg-sub">action · resource_type · resource_id</text>
+            <text x="275" y="418" class="svg-sub">metadata JSONB · ip · IX(studio,created)</text>
+          </g>
+          <g class="svg-node" data-table="idempotency_keys">
+            <rect x="610" y="334" width="315" height="104" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="2"/>
+            <text x="767" y="356" text-anchor="middle" class="svg-label">IDEMPOTENCY_KEYS ★ (NEW V2)</text>
+            <line x1="610" y1="364" x2="925" y2="364" stroke="var(--card-border)"/>
+            <text x="620" y="382" class="svg-sub">PK id · FK user_id · route_key · key</text>
+            <text x="620" y="400" class="svg-sub">status_code · response_json JSONB</text>
+            <text x="620" y="418" class="svg-sub">UK(user_id, route_key, key) · 24h TTL</text>
+          </g>
+
+          <line x1="122" y1="116" x2="122" y2="170" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdA-arr)"/>
+          <path d="M 305 116 L 305 144 L 165 144 L 165 170" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdA-arr)"/>
+          <line x1="385" y1="116" x2="385" y2="170" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdA-arr)"/>
+          <path d="M 455 116 L 455 134 L 602 134 L 602 170" fill="none" stroke="var(--warning)" stroke-width="1.4" marker-end="url(#erdA-arr)"/>
+          <path d="M 585 116 L 585 154 L 425 154 L 425 170" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdA-arr)"/>
+          <path d="M 690 116 L 690 144 L 852 144 L 852 170" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdA-arr)"/>
+          <line x1="765" y1="68" x2="798" y2="68" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdA-arr)"/>
+          <path d="M 275 88 L 245 88 L 245 386 L 263 386" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdA-arr)"/>
+          <path d="M 720 116 L 720 302 L 420 302 L 420 332" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdA-arr)"/>
+          <path d="M 732 116 L 732 302 L 767 302 L 767 332" fill="none" stroke="var(--success)" stroke-width="1.6" marker-end="url(#erdA-arr)"/>
+        </svg>
+      </div>
+
+      <div class="kicker" style="margin-top:16px;">View B (12 Domain Tables + Anchors) — Wedding Hierarchy, Reviewers, Media, Uploads, Selections &amp; Sync</div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 570" role="img" aria-label="ERD View B">
+          <defs><marker id="erdB-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/></marker></defs>
+          <g class="svg-node" data-table="studios">
+            <rect x="24" y="24" width="176" height="82" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-dasharray="5 3" stroke-width="1.5"/>
+            <text x="112" y="46" text-anchor="middle" class="svg-label">STUDIOS (Anchor)</text>
+            <line x1="24" y1="54" x2="200" y2="54" stroke="var(--card-border)"/>
+            <text x="34" y="72" class="svg-sub">PK id (uuid)</text>
+            <text x="34" y="90" class="svg-sub">Owns all tenant rows</text>
+          </g>
+          <g class="svg-node" data-table="clients">
+            <rect x="238" y="24" width="205" height="82" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="340" y="46" text-anchor="middle" class="svg-label">CLIENTS (V2 Fix)</text>
+            <line x1="238" y1="54" x2="443" y2="54" stroke="var(--card-border)"/>
+            <text x="248" y="72" class="svg-sub">PK id · FK studio_id</text>
+            <text x="248" y="90" class="svg-sub">display_name · phone</text>
+          </g>
+          <g class="svg-node" data-table="projects">
+            <rect x="480" y="24" width="235" height="82" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+            <text x="597" y="46" text-anchor="middle" class="svg-label">PROJECTS (V2)</text>
+            <line x1="480" y1="54" x2="715" y2="54" stroke="var(--card-border)"/>
+            <text x="490" y="72" class="svg-sub">PK id · FK studio_id, client_id</text>
+            <text x="490" y="90" class="svg-sub">delivery_mode · lifecycle · ver</text>
+          </g>
+          <g class="svg-node" data-table="project_reviewers">
+            <rect x="750" y="24" width="210" height="82" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="2"/>
+            <text x="855" y="46" text-anchor="middle" class="svg-label">PROJECT_REVIEWERS ★</text>
+            <line x1="750" y1="54" x2="960" y2="54" stroke="var(--card-border)"/>
+            <text x="760" y="72" class="svg-sub">PK id · FK project_id, user_id</text>
+            <text x="760" y="90" class="svg-sub">BRIDE|GROOM · can_submit</text>
+          </g>
+
+          <g class="svg-node" data-table="delivery_records">
+            <rect x="24" y="152" width="200" height="88" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="124" y="174" text-anchor="middle" class="svg-label">DELIVERY_RECORDS</text>
+            <line x1="24" y1="182" x2="224" y2="182" stroke="var(--card-border)"/>
+            <text x="34" y="200" class="svg-sub">PK id · FK project_id</text>
+            <text x="34" y="218" class="svg-sub">unlocked_by · payment_note</text>
+            <text x="34" y="233" class="svg-sub">unlocked_at · revoked_at</text>
+          </g>
+          <g class="svg-node" data-table="sync_jobs">
+            <rect x="252" y="152" width="215" height="88" rx="8" fill="var(--card)" stroke="var(--chart-3)" stroke-width="1.6"/>
+            <text x="359" y="174" text-anchor="middle" class="svg-label">SYNC_JOBS (V2)</text>
+            <line x1="252" y1="182" x2="467" y2="182" stroke="var(--card-border)"/>
+            <text x="262" y="200" class="svg-sub">PK id · FK project_id, user_id</text>
+            <text x="262" y="218" class="svg-sub">FK device_id · manifest_sha256</text>
+            <text x="262" y="233" class="svg-sub">selected_count · status</text>
+          </g>
+          <g class="svg-node" data-table="events">
+            <rect x="498" y="152" width="205" height="88" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="600" y="174" text-anchor="middle" class="svg-label">EVENTS</text>
+            <line x1="498" y1="182" x2="703" y2="182" stroke="var(--card-border)"/>
+            <text x="508" y="200" class="svg-sub">PK id · FK project_id</text>
+            <text x="508" y="218" class="svg-sub">name (Haldi/Mehendi…)</text>
+            <text x="508" y="233" class="svg-sub">UK(project_id, slug) · sort</text>
+          </g>
+          <g class="svg-node" data-table="galleries">
+            <rect x="740" y="152" width="220" height="88" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="850" y="174" text-anchor="middle" class="svg-label">GALLERIES</text>
+            <line x1="740" y1="182" x2="960" y2="182" stroke="var(--card-border)"/>
+            <text x="750" y="200" class="svg-sub">PK id · UK/FK event_id</text>
+            <text x="750" y="218" class="svg-sub">watermark_enabled</text>
+            <text x="750" y="233" class="svg-sub">allow_selection</text>
+          </g>
+
+          <g class="svg-node" data-table="users">
+            <rect x="24" y="286" width="176" height="98" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-dasharray="5 3" stroke-width="1.5"/>
+            <text x="112" y="308" text-anchor="middle" class="svg-label">USERS (Anchor)</text>
+            <line x1="24" y1="316" x2="200" y2="316" stroke="var(--card-border)"/>
+            <text x="34" y="334" class="svg-sub">PK id (uuid)</text>
+            <text x="34" y="352" class="svg-sub">Client reviewer /</text>
+            <text x="34" y="370" class="svg-sub">Studio staff identity</text>
+          </g>
+          <g class="svg-node" data-table="gallery_permissions">
+            <rect x="238" y="286" width="235" height="98" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="355" y="308" text-anchor="middle" class="svg-label">GALLERY_PERMISSIONS</text>
+            <line x1="238" y1="316" x2="473" y2="316" stroke="var(--card-border)"/>
+            <text x="248" y="334" class="svg-sub">PK id · FK gallery_id, user_id</text>
+            <text x="248" y="352" class="svg-sub">can_view · can_select</text>
+            <text x="248" y="370" class="svg-sub">can_download_deliverable</text>
+          </g>
+          <g class="svg-node" data-table="photos">
+            <rect x="505" y="286" width="245" height="98" rx="8" fill="var(--card)" stroke="var(--warning)" stroke-width="1.8"/>
+            <text x="627" y="308" text-anchor="middle" class="svg-label">PHOTOS (Keyset + Sizes)</text>
+            <line x1="505" y1="316" x2="750" y2="316" stroke="var(--card-border)"/>
+            <text x="515" y="334" class="svg-sub">PK id · FK gallery_id · keys</text>
+            <text x="515" y="352" class="svg-sub">fingerprint · m/p/t_size_bytes</text>
+            <text x="515" y="370" class="svg-sub">IX(gallery,status,sort,id)</text>
+          </g>
+          <g class="svg-node" data-table="upload_sessions">
+            <rect x="780" y="286" width="180" height="98" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="870" y="308" text-anchor="middle" class="svg-label">UPLOAD_SESSIONS</text>
+            <line x1="780" y1="316" x2="960" y2="316" stroke="var(--card-border)"/>
+            <text x="790" y="334" class="svg-sub">PK id · FK photo_id</text>
+            <text x="790" y="352" class="svg-sub">r2_upload_id · expected</text>
+            <text x="790" y="370" class="svg-sub">status · expires_at</text>
+          </g>
+
+          <g class="svg-node" data-table="selections">
+            <rect x="395" y="440" width="265" height="106" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+            <text x="527" y="462" text-anchor="middle" class="svg-label">SELECTIONS (Concurrent)</text>
+            <line x1="395" y1="470" x2="660" y2="470" stroke="var(--card-border)"/>
+            <text x="405" y="488" class="svg-sub">PK id · FK photo_id, reviewer_user_id</text>
+            <text x="405" y="506" class="svg-sub">UNMARKED|SELECTED|REVIEW|REJECTED</text>
+            <text x="405" y="524" class="svg-sub">version INT · UK(photo,reviewer)</text>
+          </g>
+          <g class="svg-node" data-table="selection_versions">
+            <rect x="705" y="440" width="255" height="106" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="832" y="462" text-anchor="middle" class="svg-label">SELECTION_VERSIONS</text>
+            <line x1="705" y1="470" x2="960" y2="470" stroke="var(--card-border)"/>
+            <text x="715" y="488" class="svg-sub">PK id · FK selection_id, photo_id</text>
+            <text x="715" y="506" class="svg-sub">previous_status → new_status</text>
+            <text x="715" y="524" class="svg-sub">version_number · changed_at</text>
+          </g>
+
+          <line x1="200" y1="65" x2="236" y2="65" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdB-arr)"/>
+          <line x1="443" y1="65" x2="478" y2="65" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdB-arr)"/>
+          <line x1="715" y1="65" x2="748" y2="65" stroke="var(--success)" stroke-width="1.6" marker-end="url(#erdB-arr)"/>
+          <path d="M 520 106 L 520 124 L 124 124 L 124 150" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdB-arr)"/>
+          <path d="M 560 106 L 560 133 L 359 133 L 359 150" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdB-arr)"/>
+          <line x1="600" y1="106" x2="600" y2="150" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdB-arr)"/>
+          <line x1="703" y1="196" x2="738" y2="196" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdB-arr)"/>
+          <path d="M 810 240 L 810 260 L 355 260 L 355 284" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdB-arr)"/>
+          <path d="M 870 240 L 870 268 L 627 268 L 627 284" fill="none" stroke="var(--warning)" stroke-width="1.5" marker-end="url(#erdB-arr)"/>
+          <line x1="200" y1="335" x2="236" y2="335" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdB-arr)"/>
+          <line x1="750" y1="335" x2="778" y2="335" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdB-arr)"/>
+          <path d="M 627 384 L 627 412 L 527 412 L 527 438" fill="none" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#erdB-arr)"/>
+          <path d="M 112 384 L 112 493 L 393 493" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdB-arr)"/>
+          <line x1="660" y1="493" x2="703" y2="493" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#erdB-arr)"/>
+          <path d="M 24 335 L 10 335 L 10 10 L 855 10 L 855 22" fill="none" stroke="var(--success)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#erdB-arr)"/>
+        </svg>
+      </div>
+
+      <div class="subcard no-print" style="margin-top:14px;">
+        <div class="kicker" style="margin-top:0;">Table Schema Inspector — Click any table in View A or View B</div>
+        <div id="erd-inspector-body" class="sub">Select any table above to inspect exact columns, constraints, indexes, and architectural justification.</div>
+      </div>
+    </section>
+
+    <!-- 4. UPLOAD & PROCESSING DATA FLOW -->
+    <section id="panel-sequence" class="tab-panel card hidden">
+      <div class="section-head">
+        <div>
+          <h2>4. Upload &amp; Processing Data Flow (V2 Sequence)</h2>
+          <p class="sub">Includes Preflight deduplication, HeadObject size verification, Worker magic-byte check, and FAILED cleanup.</p>
+        </div>
+        <div class="actions no-print" id="seq-filters">
+          <button data-seq="all" class="seq-btn btn btn-primary">Full Flow</button>
+          <button data-seq="happy" class="seq-btn btn">Happy Path (READY)</button>
+          <button data-seq="failure" class="seq-btn btn">Failure &amp; Abort</button>
+        </div>
+      </div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 650" role="img" aria-label="V2 Upload and Worker Sequence Diagram">
+          <defs>
+            <marker id="seq-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--foreground)"/></marker>
+            <marker id="seq-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)"/></marker>
+            <marker id="seq-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)"/></marker>
+          </defs>
+          <g>
+            <rect x="20" y="14" width="150" height="40" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="95" y="39" text-anchor="middle" class="svg-label">Browser</text>
+            <line x1="95" y1="54" x2="95" y2="635" stroke="var(--border)" stroke-dasharray="4 4"/>
+            <rect x="215" y="14" width="150" height="40" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="1.5"/>
+            <text x="290" y="39" text-anchor="middle" class="svg-label">apps/api</text>
+            <line x1="290" y1="54" x2="290" y2="635" stroke="var(--border)" stroke-dasharray="4 4"/>
+            <rect x="415" y="14" width="155" height="40" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="1.5"/>
+            <text x="492" y="39" text-anchor="middle" class="svg-label">PostgreSQL</text>
+            <line x1="492" y1="54" x2="492" y2="635" stroke="var(--border)" stroke-dasharray="4 4"/>
+            <rect x="615" y="14" width="155" height="40" rx="8" fill="var(--card)" stroke="var(--warning)" stroke-width="1.5"/>
+            <text x="692" y="39" text-anchor="middle" class="svg-label">Cloudflare R2</text>
+            <line x1="692" y1="54" x2="692" y2="635" stroke="var(--border)" stroke-dasharray="4 4"/>
+            <rect x="815" y="14" width="145" height="40" rx="8" fill="var(--card)" stroke="var(--chart-4)" stroke-width="1.5"/>
+            <text x="887" y="39" text-anchor="middle" class="svg-label">apps/worker</text>
+            <line x1="887" y1="54" x2="887" y2="635" stroke="var(--border)" stroke-dasharray="4 4"/>
+          </g>
+          <g class="seq-step" data-group="happy">
+            <line x1="95" y1="84" x2="288" y2="84" stroke="var(--foreground)" stroke-width="1.5" marker-end="url(#seq-arr)"/>
+            <text x="192" y="77" text-anchor="middle" class="svg-edge-label">1. POST /uploads/preflight (hashes[])</text>
+            <line x1="290" y1="108" x2="490" y2="108" stroke="var(--foreground)" stroke-width="1.5" marker-end="url(#seq-arr)"/>
+            <text x="391" y="101" text-anchor="middle" class="svg-edge-label">2. Skip already-READY fingerprints</text>
+          </g>
+          <g class="seq-step" data-group="happy">
+            <line x1="95" y1="142" x2="288" y2="142" stroke="var(--foreground)" stroke-width="1.5" marker-end="url(#seq-arr)"/>
+            <text x="192" y="135" text-anchor="middle" class="svg-edge-label">3. POST /uploads/init (expectedBytes)</text>
+            <line x1="290" y1="168" x2="490" y2="168" stroke="var(--success)" stroke-width="1.6" marker-end="url(#seq-ok)"/>
+            <text x="391" y="161" text-anchor="middle" class="svg-edge-label">4. Sub check + Atomic bytes_reserved += expected</text>
+            <line x1="290" y1="194" x2="690" y2="194" stroke="var(--foreground)" stroke-width="1.5" marker-end="url(#seq-arr)"/>
+            <text x="490" y="187" text-anchor="middle" class="svg-edge-label">5. CreateMultipartUpload + Presigned Part URLs</text>
+          </g>
+          <g class="seq-step" data-group="happy">
+            <line x1="95" y1="228" x2="690" y2="228" stroke="var(--warning)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#seq-arr)"/>
+            <text x="392" y="220" text-anchor="middle" class="svg-label">6. Direct Multipart PUT chunks (Bypasses API · ETags in IndexedDB)</text>
+          </g>
+          <g class="seq-step" data-group="happy">
+            <line x1="95" y1="262" x2="288" y2="262" stroke="var(--foreground)" stroke-width="1.5" marker-end="url(#seq-arr)"/>
+            <text x="192" y="255" text-anchor="middle" class="svg-edge-label">7. POST /uploads/:id/complete (ETags)</text>
+            <line x1="290" y1="288" x2="690" y2="288" stroke="var(--foreground)" stroke-width="1.5" marker-end="url(#seq-arr)"/>
+            <text x="490" y="281" text-anchor="middle" class="svg-edge-label">8. CompleteMultipartUpload + HeadObject size verify</text>
+            <line x1="290" y1="316" x2="490" y2="316" stroke="var(--success)" stroke-width="1.6" marker-end="url(#seq-ok)"/>
+            <text x="391" y="309" text-anchor="middle" class="svg-edge-label">9. Tx: Session=COMPLETED + pg-boss enqueue (202)</text>
+          </g>
+          <g class="seq-step" data-group="happy">
+            <line x1="887" y1="354" x2="494" y2="354" stroke="var(--foreground)" stroke-width="1.5" marker-end="url(#seq-arr)"/>
+            <text x="690" y="347" text-anchor="middle" class="svg-edge-label">10. Worker pulls job (teamSize 2-4, sharp.concurrency 1)</text>
+            <line x1="887" y1="382" x2="694" y2="382" stroke="var(--foreground)" stroke-width="1.5" marker-end="url(#seq-arr)"/>
+            <text x="790" y="375" text-anchor="middle" class="svg-edge-label">11. Stream master</text>
+          </g>
+          <g class="seq-step" data-group="happy">
+            <rect x="465" y="400" width="445" height="92" rx="8" fill="none" stroke="var(--success)" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <text x="478" y="418" class="svg-label">PATH A — Magic Bytes Valid &amp; Sharp Succeeds (READY)</text>
+            <line x1="887" y1="440" x2="694" y2="440" stroke="var(--success)" stroke-width="1.6" marker-end="url(#seq-ok)"/>
+            <text x="790" y="433" text-anchor="middle" class="svg-edge-label">12a. Put preview + thumb</text>
+            <line x1="887" y1="472" x2="494" y2="472" stroke="var(--success)" stroke-width="1.8" marker-end="url(#seq-ok)"/>
+            <text x="690" y="465" text-anchor="middle" class="svg-edge-label">13a. Tx: Photo=READY, bytes_used+=(m+p+t), bytes_reserved-=exp</text>
+          </g>
+          <g class="seq-step" data-group="failure">
+            <rect x="465" y="504" width="445" height="82" rx="8" fill="none" stroke="var(--error)" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <text x="478" y="522" class="svg-label">PATH B — Corrupt / Fake .html-as-.jpg (V2 Cleanup Fix!)</text>
+            <line x1="887" y1="544" x2="694" y2="544" stroke="var(--error)" stroke-width="1.6" marker-end="url(#seq-err)"/>
+            <text x="790" y="537" text-anchor="middle" class="svg-edge-label">12b. DeleteObject master</text>
+            <line x1="887" y1="572" x2="494" y2="572" stroke="var(--error)" stroke-width="1.6" marker-end="url(#seq-err)"/>
+            <text x="690" y="565" text-anchor="middle" class="svg-edge-label">13b. Tx: Photo=FAILED, bytes_reserved -= expected</text>
+          </g>
+          <g class="seq-step" data-group="failure">
+            <line x1="95" y1="612" x2="288" y2="612" stroke="var(--error)" stroke-width="1.5" marker-end="url(#seq-err)"/>
+            <text x="192" y="605" text-anchor="middle" class="svg-edge-label">Cancel All / 15m Reaper</text>
+            <line x1="290" y1="612" x2="690" y2="612" stroke="var(--error)" stroke-width="1.5" marker-end="url(#seq-err)"/>
+            <text x="490" y="605" text-anchor="middle" class="svg-edge-label">AbortMultipartUpload + Free bytes_reserved (+ 24h R2 Rule)</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 5. SECURITY ARCHITECTURE -->
+    <section id="panel-security" class="tab-panel card hidden">
+      <div class="section-head">
+        <div>
+          <h2>5. Security Architecture — All 7 Original + 2 V2 Threat-Defense Pairs</h2>
+          <p class="sub">Defense-in-depth across Cloudflare Edge, Express API, PostgreSQL, Sharp Worker, and Private R2.</p>
+        </div>
+      </div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 570" role="img" aria-label="Security Threat Defense Architecture">
+          <defs><marker id="sec-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/></marker></defs>
+          <rect x="20" y="12" width="265" height="30" rx="6" fill="var(--card)" stroke="var(--error)" stroke-width="1.2"/>
+          <text x="152" y="32" text-anchor="middle" class="svg-label">Threat &amp; Attack Vector</text>
+          <rect x="315" y="12" width="440" height="30" rx="6" fill="var(--card)" stroke="var(--success)" stroke-width="1.2"/>
+          <text x="535" y="32" text-anchor="middle" class="svg-label">V2 Defense Mechanism</text>
+          <rect x="785" y="12" width="175" height="30" rx="6" fill="var(--card)" stroke="var(--border)" stroke-width="1.2"/>
+          <text x="872" y="32" text-anchor="middle" class="svg-label">Enforcing Layer</text>
+          <g id="security-svg-rows"></g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 6. STATE MACHINES IN TWO VIEWS -->
+    <section id="panel-states" class="tab-panel card hidden">
+      <div class="section-head">
+        <div>
+          <h2>6. State Machines — Two Complete Views</h2>
+          <p class="sub">View A: Subscription &amp; Upload Session. View B: Worker Photo Processing &amp; Selection/Delivery.</p>
+        </div>
+      </div>
+      <div class="kicker">View A — Subscription Lifecycle &amp; Upload Session Quota Lock</div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 390" role="img" aria-label="State Machines View A">
+          <defs><marker id="smA-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/></marker></defs>
+          <text x="20" y="28" class="svg-zone-title">1. Subscription State Machine (Evaluated Live by Clock: status IN (TRIAL,ACTIVE) AND now() &lt; ends_at)</text>
+          <rect x="20" y="44" width="210" height="58" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.8"/>
+          <text x="125" y="69" text-anchor="middle" class="svg-label">TRIAL / ACTIVE</text>
+          <text x="125" y="88" text-anchor="middle" class="svg-sub">Full access within quota</text>
+
+          <rect x="370" y="44" width="230" height="58" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.8"/>
+          <text x="485" y="69" text-anchor="middle" class="svg-label">EXPIRED_RESTRICTED</text>
+          <text x="485" y="88" text-anchor="middle" class="svg-sub">Read &amp; renew only (never deletes)</text>
+
+          <rect x="740" y="44" width="220" height="58" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="850" y="69" text-anchor="middle" class="svg-label">ARCHIVED</text>
+          <text x="850" y="88" text-anchor="middle" class="svg-sub">After 60d grace + warnings</text>
+
+          <rect x="740" y="122" width="220" height="52" rx="10" fill="var(--card)" stroke="var(--error)" stroke-width="1.8"/>
+          <text x="850" y="146" text-anchor="middle" class="svg-label">SUSPENDED</text>
+          <text x="850" y="164" text-anchor="middle" class="svg-sub">Admin lock (from any state)</text>
+
+          <line x1="230" y1="64" x2="368" y2="64" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#smA-arr)"/>
+          <text x="299" y="57" text-anchor="middle" class="svg-edge-label">now() &gt;= ends_at</text>
+          <path d="M 485 102 L 485 138 L 125 138 L 125 104" fill="none" stroke="var(--success)" stroke-width="1.6" marker-end="url(#smA-arr)"/>
+          <text x="305" y="155" text-anchor="middle" class="svg-edge-label">Renewed: payment / admin extend</text>
+          <line x1="600" y1="73" x2="738" y2="73" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#smA-arr)"/>
+          <text x="669" y="65" text-anchor="middle" class="svg-edge-label">grace_until passed</text>
+          <path d="M 600 94 L 660 94 L 660 148 L 738 148" fill="none" stroke="var(--error)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#smA-arr)"/>
+
+          <line x1="20" y1="194" x2="960" y2="194" stroke="var(--card-border)"/>
+
+          <text x="20" y="220" class="svg-zone-title">2. Upload Session &amp; Atomic Quota State Machine</text>
+          <rect x="20" y="236" width="190" height="58" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6"/>
+          <text x="115" y="261" text-anchor="middle" class="svg-label">INITIATED</text>
+          <text x="115" y="280" text-anchor="middle" class="svg-sub">bytes_reserved += exp</text>
+
+          <rect x="265" y="236" width="200" height="58" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
+          <text x="365" y="261" text-anchor="middle" class="svg-label">UPLOADING</text>
+          <text x="365" y="280" text-anchor="middle" class="svg-sub">Direct parts go to R2</text>
+
+          <rect x="520" y="236" width="205" height="58" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6"/>
+          <text x="622" y="261" text-anchor="middle" class="svg-label">COMPLETING</text>
+          <text x="622" y="280" text-anchor="middle" class="svg-sub">R2 Complete + HeadObj</text>
+
+          <rect x="775" y="236" width="185" height="58" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.8"/>
+          <text x="867" y="261" text-anchor="middle" class="svg-label">COMPLETED</text>
+          <text x="867" y="280" text-anchor="middle" class="svg-sub">pg-boss job enqueued</text>
+
+          <rect x="20" y="324" width="280" height="54" rx="10" fill="var(--card)" stroke="var(--error)" stroke-width="1.6"/>
+          <text x="160" y="347" text-anchor="middle" class="svg-label">EXPIRED (15m Reaper + 24h R2)</text>
+          <text x="160" y="366" text-anchor="middle" class="svg-sub">AbortMultipart + Free bytes_reserved</text>
+
+          <rect x="335" y="324" width="285" height="54" rx="10" fill="var(--card)" stroke="var(--error)" stroke-width="1.6"/>
+          <text x="477" y="347" text-anchor="middle" class="svg-label">ABORTED (Cancel / Size Mismatch)</text>
+          <text x="477" y="366" text-anchor="middle" class="svg-sub">R2 Abort/Delete + Free bytes_reserved</text>
+
+          <line x1="210" y1="265" x2="263" y2="265" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#smA-arr)"/>
+          <line x1="465" y1="265" x2="518" y2="265" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#smA-arr)"/>
+          <line x1="725" y1="265" x2="773" y2="265" stroke="var(--success)" stroke-width="1.6" marker-end="url(#smA-arr)"/>
+          <line x1="115" y1="294" x2="115" y2="322" stroke="var(--error)" stroke-width="1.4" marker-end="url(#smA-arr)"/>
+          <path d="M 320 294 L 320 310 L 230 310 L 230 322" fill="none" stroke="var(--error)" stroke-width="1.4" marker-end="url(#smA-arr)"/>
+          <text x="260" y="307" text-anchor="middle" class="svg-sub">TTL</text>
+          <line x1="415" y1="294" x2="415" y2="322" stroke="var(--error)" stroke-width="1.4" marker-end="url(#smA-arr)"/>
+          <text x="445" y="313" class="svg-sub">cancel</text>
+          <path d="M 622 294 L 622 312 L 560 312 L 560 322" fill="none" stroke="var(--error)" stroke-width="1.4" marker-end="url(#smA-arr)"/>
+        </svg>
+      </div>
+
+      <div class="kicker" style="margin-top:16px;">View B — Worker Photo Processing &amp; Selection / Delivery Lifecycle</div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 390" role="img" aria-label="State Machines View B">
+          <defs><marker id="smB-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/></marker></defs>
+          <text x="20" y="28" class="svg-zone-title">3. Photo Processing State Machine (apps/worker)</text>
+          <rect x="20" y="44" width="225" height="60" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="132" y="69" text-anchor="middle" class="svg-label">UPLOAD_PENDING</text>
+          <text x="132" y="88" text-anchor="middle" class="svg-sub">Awaiting worker dequeue</text>
+
+          <rect x="335" y="44" width="260" height="60" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.8"/>
+          <text x="465" y="69" text-anchor="middle" class="svg-label">PROCESSING</text>
+          <text x="465" y="88" text-anchor="middle" class="svg-sub">Magic-byte check + Sharp resize</text>
+
+          <rect x="690" y="44" width="270" height="60" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.8"/>
+          <text x="825" y="69" text-anchor="middle" class="svg-label">READY</text>
+          <text x="825" y="88" text-anchor="middle" class="svg-sub">Commit (m+p+t) bytes &amp; free reserved</text>
+
+          <rect x="335" y="130" width="260" height="54" rx="10" fill="var(--card)" stroke="var(--error)" stroke-width="1.8"/>
+          <text x="465" y="153" text-anchor="middle" class="svg-label">FAILED (V2 Cleanup Fix)</text>
+          <text x="465" y="172" text-anchor="middle" class="svg-sub">Delete R2 master &amp; free reserved</text>
+
+          <line x1="245" y1="74" x2="333" y2="74" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#smB-arr)"/>
+          <text x="289" y="66" text-anchor="middle" class="svg-edge-label">job picked</text>
+          <line x1="595" y1="74" x2="688" y2="74" stroke="var(--success)" stroke-width="1.8" marker-end="url(#smB-arr)"/>
+          <text x="641" y="66" text-anchor="middle" class="svg-edge-label">valid image</text>
+          <line x1="465" y1="104" x2="465" y2="128" stroke="var(--error)" stroke-width="1.6" marker-end="url(#smB-arr)"/>
+          <text x="515" y="121" class="svg-edge-label">bad/spoofed file</text>
+
+          <line x1="20" y1="204" x2="960" y2="204" stroke="var(--card-border)"/>
+
+          <text x="20" y="230" class="svg-zone-title">4. Selection &amp; Delivery Lifecycle (Row-Locked Submit + Explicit Delivery Mode)</text>
+          <rect x="20" y="246" width="190" height="62" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.6"/>
+          <text x="115" y="271" text-anchor="middle" class="svg-label">DRAFT_OPEN</text>
+          <text x="115" y="290" text-anchor="middle" class="svg-sub">Bride/Groom mark 4 states</text>
+
+          <rect x="260" y="246" width="215" height="62" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+          <text x="367" y="271" text-anchor="middle" class="svg-label">CLIENT_SUBMITTED</text>
+          <text x="367" y="290" text-anchor="middle" class="svg-sub">FOR UPDATE + manifest_ver++</text>
+
+          <rect x="525" y="246" width="185" height="62" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="617" y="271" text-anchor="middle" class="svg-label">FINAL_LOCKED</text>
+          <text x="617" y="290" text-anchor="middle" class="svg-sub">Payment confirmed</text>
+
+          <rect x="755" y="246" width="205" height="62" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="2"/>
+          <text x="857" y="271" text-anchor="middle" class="svg-label">DELIVERY_UNLOCKED</text>
+          <text x="857" y="290" text-anchor="middle" class="svg-sub">SYNC_ONLY or DELIVERABLES</text>
+
+          <rect x="260" y="330" width="215" height="50" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
+          <text x="367" y="352" text-anchor="middle" class="svg-label">REVISION_OPEN</text>
+          <text x="367" y="369" text-anchor="middle" class="svg-sub">Studio allows client edits</text>
+
+          <line x1="210" y1="277" x2="258" y2="277" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#smB-arr)"/>
+          <line x1="475" y1="277" x2="523" y2="277" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#smB-arr)"/>
+          <line x1="710" y1="277" x2="753" y2="277" stroke="var(--success)" stroke-width="1.6" marker-end="url(#smB-arr)"/>
+          <line x1="335" y1="308" x2="335" y2="328" stroke="var(--warning)" stroke-width="1.5" marker-end="url(#smB-arr)"/>
+          <text x="275" y="323" class="svg-sub">allows edit</text>
+          <line x1="405" y1="330" x2="405" y2="310" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#smB-arr)"/>
+          <text x="415" y="323" class="svg-sub">resubmit</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 7. DEPLOYMENT TOPOLOGY -->
+    <section id="panel-deploy" class="tab-panel card hidden">
+      <div class="section-head">
+        <div>
+          <h2>7. ₹0 Production Deployment Topology (Oracle Always Free + Cloudflare R2)</h2>
+          <p class="sub">1–3 Pilot Studios run at ₹0.00/mo on Oracle 2 ARM OCPU / 12 GB RAM + R2 10 GB Free + DuckDNS SSL + off-site encrypted R2 backups.</p>
+        </div>
+        <span class="badge badge-success">₹0.00 / mo Pilot Stack</span>
+      </div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 540" role="img" aria-label="Deployment Topology V3">
+          <defs><marker id="dep-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/></marker></defs>
+          <rect x="180" y="16" width="620" height="46" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="490" y="44" text-anchor="middle" class="svg-label">Browsers &amp; Clients: Super Admin · Photographer · Client Web (Phase 2: Expo Mobile)</text>
+          <line x1="490" y1="62" x2="490" y2="86" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#dep-arr)"/>
+
+          <rect x="20" y="88" width="640" height="436" rx="14" fill="none" stroke="var(--primary)" stroke-width="1.6" stroke-dasharray="6 4"/>
+          <text x="38" y="112" class="svg-zone-title">Oracle Always Free VM (2 ARM OCPUs · 12 GB RAM · 80 GB Boot · 10 TB Egress · ₹0 PAYG)</text>
+
+          <rect x="40" y="128" width="355" height="58" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6"/>
+          <text x="217" y="153" text-anchor="middle" class="svg-label">DuckDNS + Let&#39;s Encrypt HTTPS (₹0)</text>
+          <text x="217" y="172" text-anchor="middle" class="svg-sub">Caddy / Nginx Reverse Proxy · TLS + WAF</text>
+
+          <rect x="415" y="128" width="225" height="58" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.8"/>
+          <text x="527" y="153" text-anchor="middle" class="svg-label">Media Delivery Switch</text>
+          <text x="527" y="172" text-anchor="middle" class="svg-sub">Day-1: 15m URL | Scale: Edge</text>
+
+          <rect x="40" y="216" width="285" height="72" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6"/>
+          <text x="182" y="244" text-anchor="middle" class="svg-label">Express 5 API Container</text>
+          <text x="182" y="264" text-anchor="middle" class="svg-sub">~0.3 GB RAM · Pool 15 · Stateless</text>
+
+          <rect x="355" y="216" width="285" height="72" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="497" y="244" text-anchor="middle" class="svg-label">Next.js Web (or Vercel Free)</text>
+          <text x="497" y="264" text-anchor="middle" class="svg-sub">~0.4 GB RAM · Admin · Studio · Client</text>
+
+          <rect x="40" y="318" width="285" height="84" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.8"/>
+          <text x="182" y="346" text-anchor="middle" class="svg-label">PostgreSQL 16 + pg-boss</text>
+          <text x="182" y="366" text-anchor="middle" class="svg-sub">~2.2 GB RAM · 22 Tables · Pool 40</text>
+          <text x="182" y="384" text-anchor="middle" class="svg-sub">Daily encrypted pg_dump → R2</text>
+
+          <rect x="355" y="318" width="285" height="84" rx="10" fill="var(--card)" stroke="var(--chart-4)" stroke-width="1.6"/>
+          <text x="497" y="346" text-anchor="middle" class="svg-label">Node Worker + Sharp (ARM64)</text>
+          <text x="497" y="366" text-anchor="middle" class="svg-sub">~0.9 GB RAM · teamSize 2 · Pool 10</text>
+          <text x="497" y="384" text-anchor="middle" class="svg-sub">~300 photos/min · Magic-bytes</text>
+
+          <rect x="40" y="430" width="285" height="72" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="182" y="458" text-anchor="middle" class="svg-label">Observability (₹0 Free)</text>
+          <text x="182" y="478" text-anchor="middle" class="svg-sub">Pino JSON · Sentry (5k/mo) · OTel</text>
+
+          <rect x="355" y="430" width="285" height="72" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.8"/>
+          <text x="497" y="458" text-anchor="middle" class="svg-label">Cloudflare R2 (10 GB Free)</text>
+          <text x="497" y="478" text-anchor="middle" class="svg-sub">3×3 GB Pilot = 9 GB · 24h Abort Rule</text>
+
+          <line x1="182" y1="186" x2="182" y2="214" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#dep-arr)"/>
+          <path d="M 330 186 L 330 202 L 497 202 L 497 214" fill="none" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#dep-arr)"/>
+          <line x1="182" y1="288" x2="182" y2="316" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#dep-arr)" marker-start="url(#dep-arr)"/>
+          <line x1="325" y1="360" x2="353" y2="360" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#dep-arr)" marker-start="url(#dep-arr)"/>
+          <line x1="497" y1="402" x2="497" y2="428" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#dep-arr)" marker-start="url(#dep-arr)"/>
+          <line x1="182" y1="402" x2="182" y2="428" stroke="var(--muted-foreground)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#dep-arr)"/>
+          <path d="M 325 385 L 340 385 L 340 466 L 353 466" fill="none" stroke="var(--success)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#dep-arr)"/>
+          <path d="M 640 157 L 650 157 L 650 466 L 642 466" fill="none" stroke="var(--success)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#dep-arr)"/>
+
+          <rect x="685" y="88" width="275" height="436" rx="14" fill="none" stroke="var(--chart-3)" stroke-width="1.6" stroke-dasharray="6 4"/>
+          <text x="703" y="112" class="svg-zone-title">Local Studio PC (Offline)</text>
+
+          <rect x="705" y="128" width="235" height="72" rx="10" fill="var(--card)" stroke="var(--chart-3)" stroke-width="1.8"/>
+          <text x="822" y="156" text-anchor="middle" class="svg-label">Studio Sync Desktop</text>
+          <text x="822" y="176" text-anchor="middle" class="svg-sub">Tauri 2 + Rust Core + UI</text>
+
+          <rect x="705" y="232" width="235" height="72" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="822" y="260" text-anchor="middle" class="svg-label">SQLite local_photo_index</text>
+          <text x="822" y="280" text-anchor="middle" class="svg-sub">Incremental 64KB+64KB+Size Hash</text>
+
+          <rect x="705" y="336" width="235" height="72" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="822" y="364" text-anchor="middle" class="svg-label">Original 100GB Drive</text>
+          <text x="822" y="384" text-anchor="middle" class="svg-sub">Strictly Read-Only Source</text>
+
+          <rect x="705" y="436" width="235" height="66" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.8"/>
+          <text x="822" y="462" text-anchor="middle" class="svg-label">Selected/ Output Folder</text>
+          <text x="822" y="482" text-anchor="middle" class="svg-sub">Verified Event-Wise Originals</text>
+
+          <path d="M 705 186 L 672 186 L 672 204 L 265 204 L 265 188" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#dep-arr)"/>
+          <line x1="822" y1="200" x2="822" y2="230" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#dep-arr)" marker-start="url(#dep-arr)"/>
+          <line x1="822" y1="304" x2="822" y2="334" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#dep-arr)"/>
+          <line x1="822" y1="408" x2="822" y2="434" stroke="var(--success)" stroke-width="1.6" marker-end="url(#dep-arr)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 8. SIX-SPRINT ROADMAP -->
+    <section id="panel-roadmap" class="tab-panel card hidden">
+      <div class="section-head">
+        <div>
+          <h2>8. Six-Sprint Roadmap &amp; Verification Exit Gates</h2>
+          <p class="sub">Sprints 1–4 lock a complete Node.js Backend before Next.js Web (Sprint 5) and Studio Sync (Sprint 6).</p>
+        </div>
+        <span class="badge badge-warn">Milestone Gate @ Sprint 4</span>
+      </div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 530" role="img" aria-label="Six Sprint Roadmap">
+          <defs><marker id="sp-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"/></marker></defs>
+          <text x="24" y="24" class="svg-zone-title">Sprint (2 Weeks Each)</text>
+          <text x="515" y="24" class="svg-zone-title">Exit Gate: Not Done Until Verified</text>
+          <g id="sprint-svg-rows"></g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 9. ENGINEERING CAPACITY & COST MATHEMATICS -->
+    <section id="panel-math" class="tab-panel card hidden">
+      <div class="section-head">
+        <div>
+          <h2>9. Complete Engineering &amp; ₹0 Free-Tier Mathematics</h2>
+          <p class="sub">Exact numbers proving screen quality, 10 GB R2 capacity for 3 pilot studios, 12 GB Oracle RAM safety, and 94%+ commercial margins.</p>
+        </div>
+        <span class="badge badge-success">Verified Unit Math</span>
+      </div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 545" role="img" aria-label="Capacity Storage RAM and Cost Mathematics">
+          <!-- Card 1 -->
+          <rect x="20" y="20" width="460" height="156" rx="12" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+          <text x="38" y="46" class="svg-label">1. Compression &amp; Visual Quality Math (Model B)</text>
+          <line x1="20" y1="56" x2="480" y2="56" stroke="var(--card-border)"/>
+          <text x="38" y="78" class="svg-sub">Master: 2560px sRGB WebP (q82, Lanczos3) ≈ 450 KB</text>
+          <text x="38" y="98" class="svg-sub">Watermarked Preview (1600px q78) ≈ 250 KB + Thumb ≈ 35 KB</text>
+          <text x="38" y="120" class="svg-label" style="fill:var(--success)">Total = 735 KB (~0.75 MB)/photo → 136x smaller than 100 MB!</text>
+          <text x="38" y="142" class="svg-sub">Phone (~1170px) &amp; Laptop (2560px) = 100% crisp; Print = blocked</text>
+          <text x="38" y="160" class="svg-sub">EXIF autoOrient + ICC sRGB preserved (no dull colors)</text>
+
+          <!-- Card 2 -->
+          <rect x="500" y="20" width="460" height="156" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="1.8"/>
+          <text x="518" y="46" class="svg-label">2. R2 Free-Tier Capacity Math (1–3 Pilot Studios = ₹0)</text>
+          <line x1="500" y1="56" x2="960" y2="56" stroke="var(--card-border)"/>
+          <text x="518" y="78" class="svg-sub">R2 Free Limit = 10 GB/mo (10,240 MB) ÷ 0.75 MB ≈ 13,653 photos</text>
+          <text x="518" y="98" class="svg-sub">Pilot Cap per Studio = 3.0 GB (≈ 4,000 wedding photos each)</text>
+          <text x="518" y="120" class="svg-label" style="fill:var(--success)">3 Studios × 3 GB = 9.0 GB + 0.5 GB pg_dump &lt; 10 GB = ₹0.00!</text>
+          <text x="518" y="142" class="svg-sub">After Studio Sync completes + grace window → archive/free space</text>
+          <text x="518" y="160" class="svg-sub">Atomic storage_usage.bytes_reserved prevents quota overshoot</text>
+
+          <!-- Card 3 -->
+          <rect x="20" y="196" width="460" height="156" rx="12" fill="var(--card)" stroke="var(--warning)" stroke-width="1.8"/>
+          <text x="38" y="222" class="svg-label">3. R2 Operations &amp; Upload Speed Math</text>
+          <line x1="20" y1="232" x2="480" y2="232" stroke="var(--card-border)"/>
+          <text x="38" y="254" class="svg-sub">Class A (Writes): 12,000 photos × 5 ops = 60,000 / 1M (6% used)</text>
+          <text x="38" y="274" class="svg-sub">Class B (Reads): 15m browser cache → &lt; 500k / 10M (5% used)</text>
+          <text x="38" y="296" class="svg-label" style="fill:var(--warning)">50 Mbps Upload: 100GB RAW = 5.7 hrs vs Model B 1.35GB = 4.5 min!</text>
+          <text x="38" y="318" class="svg-sub">Deliverables chunks: 8 MB parts (100 MB = 13 / 10,000 R2 max)</text>
+          <text x="38" y="336" class="svg-sub">0 Worker invocations on Day-1 (avoids 100k/day free limit)</text>
+
+          <!-- Card 4 -->
+          <rect x="500" y="196" width="460" height="156" rx="12" fill="var(--card)" stroke="var(--chart-4)" stroke-width="1.8"/>
+          <text x="518" y="222" class="svg-label">4. Oracle VM RAM &amp; Worker Throughput (2 OCPU / 12 GB)</text>
+          <line x1="500" y1="232" x2="960" y2="232" stroke="var(--card-border)"/>
+          <text x="518" y="254" class="svg-sub">OS (0.6G) + PG (2.2G) + API (0.3G) + Worker (0.9G) + Web (0.4G)</text>
+          <text x="518" y="276" class="svg-label" style="fill:var(--primary)">Peak Footprint ≈ 4.4 GB / 12.0 GB RAM (7.6 GB Free Headroom!)</text>
+          <text x="518" y="298" class="svg-sub">Pool Budgets: API max 15 + Worker max 10 &lt; Postgres 40</text>
+          <text x="518" y="318" class="svg-sub">Sharp teamSize: 2, concurrency: 1 → ~240–360 photos/min</text>
+          <text x="518" y="336" class="svg-sub">3,000-photo wedding previews ready in ~8–12 min async</text>
+
+          <!-- Card 5 -->
+          <rect x="20" y="372" width="460" height="152" rx="12" fill="var(--card)" stroke="var(--chart-3)" stroke-width="1.8"/>
+          <text x="38" y="398" class="svg-label">5. Database Keyset &amp; Fingerprint Big-O Math</text>
+          <line x1="20" y1="408" x2="480" y2="408" stroke="var(--card-border)"/>
+          <text x="38" y="430" class="svg-sub">OFFSET 9500 = O(N) linear scan (degrades at 10k+ photos)</text>
+          <text x="38" y="452" class="svg-label" style="fill:var(--success)">Keyset (gallery, status, sort, id) = O(log N + k) (~2–8ms @ 100k)</text>
+          <text x="38" y="474" class="svg-sub">Studio Sync Hash: SHA-256(first 64KB + last 64KB + 8B size)</text>
+          <text x="38" y="494" class="svg-sub">5,000 RAWs (100GB) = only 640 MB read → ~5–15 sec vs 15+ min</text>
+          <text x="38" y="512" class="svg-sub">Distinguishes duplicate filenames across dual cameras (IMG_0001)</text>
+
+          <!-- Card 6 -->
+          <rect x="500" y="372" width="460" height="152" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="1.8"/>
+          <text x="518" y="398" class="svg-label">6. Commercial Unit Economics &amp; Margin Math</text>
+          <line x1="500" y1="408" x2="960" y2="408" stroke="var(--card-border)"/>
+          <text x="518" y="430" class="svg-sub">1–3 Pilot Studios (≤9 GB R2): Cloud = ₹0/mo (100% margin)</text>
+          <text x="518" y="450" class="svg-sub">15 Paid Studios (~180 GB): R2 ₹220 + Edge ₹425 = ~₹725/mo</text>
+          <text x="518" y="472" class="svg-label" style="fill:var(--success)">15 Studios Rev ₹14,985 vs ₹725 cost ≈ 95% Gross Margin!</text>
+          <text x="518" y="494" class="svg-sub">50 Studios (~600 GB): Rev ₹49,950 vs ~₹1,300–₹2,800 (~94%)</text>
+          <text x="518" y="512" class="svg-sub">R2 extra rate: $0.015/GB-mo (~₹1.30/GB) · Egress: $0 always</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- V1 -> V2 AUDIT -->
+    <section id="panel-audit" class="tab-panel card hidden">
+      <div class="section-head">
+        <div>
+          <h2>Principal Engineering Audit: 11 Flaws Caught &amp; Fixed (V1 → V2)</h2>
+          <p class="sub">Every flaw caught in V1 diagrams—plus how to catch each one yourself on future architectures.</p>
+        </div>
+        <div class="actions no-print" id="audit-filters">
+          <button data-filter="ALL" class="audit-filter btn btn-primary">All (11)</button>
+          <button data-filter="CRITICAL" class="audit-filter btn">Critical (5)</button>
+          <button data-filter="HIGH" class="audit-filter btn">High (6)</button>
+        </div>
+      </div>
+      <div id="audit-grid" class="grid-2"></div>
+    </section>
+  </div>
+
+  <script>
+    const AUDIT_FIXES = [
+      { id: 1, sev: "CRITICAL", title: "Model B vs 'Unlocked -> Originals open'", flaw: "V1 stored 2-5MB masters/ in R2 yet labeled unlock as 'Originals open'.", fix: "Added projects.delivery_mode: SYNC_ONLY (web unlocks clean masters; 100MB stay local) vs CLOUD_DELIVERABLES (selected originals uploaded to deliverables/).", alt: "Uploading 100GB RAWs upfront (20x cost & bandwidth).", lesson: "Check data presence: never promise downloads of files never uploaded." },
+      { id: 2, sev: "CRITICAL", title: "Quota Leak & Derivative Accounting", flaw: "V1 credited bytes_used before Worker validation and ignored preview/thumbnail sizes or FAILED R2 cleanup.", fix: "init reserves expected_bytes -> Worker READY commits (master + preview + thumb) to bytes_used and frees reserved -> FAILED deletes R2 object & frees reserved.", alt: "Monthly manual cron audits (lets fake files exhaust paid quota).", lesson: "Trace BOTH happy & failure paths for every resource lock." },
+      { id: 3, sev: "CRITICAL", title: "Signed URL CDN Cache-Busting Paradox", flaw: "Random per-request query signatures bypass Cloudflare CDN (0% hit rate).", fix: "Cloudflare Edge Media Worker verifies short-lived HMAC token at edge, then caches private R2 object by canonical key /t/{photoId}.", alt: "Public R2 bucket (exposes wedding photos) or uncached R2 reads.", lesson: "Never let per-user auth signatures break shared CDN cache keys." },
+      { id: 4, sev: "CRITICAL", title: "Single-User CLIENTS Cardinality Bug", flaw: "CLIENTS held one user_id, blocking separate Bride & Groom logins on one project.", fix: "Added project_reviewers (project_id, user_id, role_label, can_submit_final); CLIENTS represents the couple/customer account.", alt: "Duplicate client rows per partner (corrupts billing & project ownership).", lesson: "Test 1-to-1 assumptions against multi-person real-world workflows." },
+      { id: 5, sev: "CRITICAL", title: "Missing idempotency_keys on 4G Retries", flaw: "Mobile retry after dropped response sends stale expectedVersion and gets false 409 conflict.", fix: "Added idempotency_keys table (24h TTL) returning cached 200 response for exact duplicate requests.", alt: "Last-write-wins without version (silently loses partner edits).", lesson: "Always pair optimistic locking with network retry idempotency." },
+      { id: 6, sev: "HIGH", title: "Subscription Cron Single-Point Failure", flaw: "Relying on midnight cron to mark EXPIRED allows free uploads if cron stalls.", fix: "Live UTC clock check on every protected request: status IN ('TRIAL','ACTIVE') AND now() < ends_at.", alt: "Cron-only status flags.", lesson: "Enforce time boundaries via live clock math; use crons only for alerts/labels." },
+      { id: 7, sev: "HIGH", title: "Duplicate Re-Upload Waste", flaw: "Re-dragging a partially uploaded folder duplicates photos and wastes quota.", fix: "POST /uploads/preflight + partial UNIQUE(project_id, event_id, local_fingerprint_hash) skips READY photos.", alt: "Filename-only check (fails across dual cameras with IMG_0001).", lesson: "Design resume/re-drag idempotency before building bulk uploaders." },
+      { id: 8, sev: "HIGH", title: "New Event Permission Gap", flaw: "Adding an event after client invite leaves zero gallery_permissions rows.", fix: "Gallery creation tx auto-seeds default gallery_permissions for existing project_reviewers.", alt: "Wildcard bypass (breaks per-event privacy).", lesson: "Check lifecycle order: what if parent objects are added AFTER child permissions?" },
+      { id: 9, sev: "HIGH", title: "Sharp Worker Container OOM", flaw: "Unbounded concurrent Sharp tasks on 40MP images crash worker RAM.", fix: "Bounded pg-boss teamSize (2-4/vCPU) + sharp.concurrency(1) + sharp.cache(false) + retryLimit 3.", alt: "Resizing inside Express API (crashes whole app).", lesson: "Always bound memory-heavy C++ image workers explicitly." },
+      { id: 10, sev: "HIGH", title: "Submit-While-Review Race", flaw: "Double-tap submit or view-only relative could lock selections prematurely.", fix: "SELECT ... FOR UPDATE on projects row, verify can_submit_final, reject unresolved REVIEW unless confirmed.", alt: "Disabled frontend button only.", lesson: "State transitions with finality need DB row locks." },
+      { id: 11, sev: "HIGH", title: "DB Pools, PITR Backups & LLD Arrows", flaw: "V1 omitted pool limits, PITR restore drills, R2 24h lifecycle, and inverted shared/ arrows.", fix: "Pool budgets (API 15, Worker 10), daily PITR + restore drill, R2 24h abort rule, SYNC_JOBS device audit, unidirectional LLD.", alt: "Default unbounded Prisma pools.", lesson: "Production ops (pools, backups, lifecycles) belong in v1 architecture." }
+    ];
+
+    const HLD_DETAILS = {
+      clients: { title: "Web & Mobile Surfaces (Thin Clients)", role: "Super Admin, Photographer Uploader, and Client Proofing UIs.", why: "Zero business logic duplication—all permission, quota, and selection rules live in apps/api.", notAlt: "Putting subscription checks or watermark logic only in frontend (trivially bypassed).", fix: "V2: Client Web ships first in Sprint 5 for instant WhatsApp link adoption; Expo mobile with FLAG_SECURE follows in Phase 2." },
+      studiosync: { title: "Studio Sync Desktop (Tauri 2 + Rust + SQLite)", role: "Offline deterministic matcher copying selected local 100MB originals into event folders.", why: "~15MB lightweight app with native Rust filesystem speed and local SQLite incremental index (~1ms partial fingerprint).", notAlt: "Electron (150MB+ RAM bloat) or manual editor file hunting (4-8 hours wasted per wedding).", fix: "V2: Signed .vnsync manifest + 3-tier match (fast hash -> relative path -> optional RAW+JPG sibling toggle)." },
+      edge: { title: "Cloudflare Edge (DNS · TLS · WAF · Rate Limit)", role: "First perimeter stopping volumetric DDoS, bot login floods, and TLS termination.", why: "Blocks abusive traffic before hitting Node.js compute.", notAlt: "Exposing Node Express directly to raw internet IPs.", fix: "V2: Strict per-IP/route WAF rules separating heavy login throttling from smooth gallery pagination." },
+      mediaworker: { title: "Media Delivery & Cache Switch (Day-1 ₹0 → Scale Edge)", role: "Day-1 uses 15-min Time-Bucketed Signed R2 URLs (browser cache, ₹0 Worker cost); scales seamlessly to Cloudflare Edge Media Worker ($5/mo).", why: "Resolves the Signed URL CDN Paradox without hitting the 100,000 req/day Workers Free cap during ₹0 pilot.", notAlt: "Uncached random per-request query signatures (0% cache hit) or public R2 buckets.", fix: "V3: Abstract MediaSigner interface swaps Day-1 -> Edge Worker via config with zero API rewrite." },
+      api: { title: "Control Plane: apps/api (Node 22 + Express 5 + TypeScript)", role: "Stateless HTTP orchestrator owning auth, tenant isolation, live-clock subscription gates, uploads, and selections.", why: "Express 5 auto-forwards async errors and reveals pure Node HTTP/middleware mechanics ideal for mastery & speed.", notAlt: "Microservices (5x deploy/tx complexity) or NestJS (hides HTTP fundamentals).", fix: "V2: Pool budget max 15 conns, Preflight dedup endpoint, HeadObject verification, and 15-min orphan upload reaper." },
+      postgres: { title: "State Ledger: PostgreSQL 16 + Prisma + pg-boss", role: "Single ACID source of truth for 22 normalized tables, job queue, quotas, and audit logs.", why: "Relational integrity + keyset cursor indexes + SKIP LOCKED job queue in one database without extra Redis ops.", notAlt: "MongoDB (clumsy multi-tenant joins/tx) or Day-1 Redis+BullMQ (unnecessary extra infra).", fix: "V2: Expanded 20 -> 22 tables (project_reviewers, idempotency_keys), PITR automated backups + mandatory restore drill." },
+      worker: { title: "Processing Plane: apps/worker (Separate Node Process + Sharp)", role: "Consumes pg-boss jobs, checks magic bytes, generates 250KB watermarked preview + 35KB WebP thumbnail, reconciles quotas.", why: "Isolates CPU/memory-heavy C++ libvips work inside ~0.9 GB RAM on Oracle 2 OCPU / 12 GB VM so APIs stay fast.", notAlt: "Running Sharp inside Express request thread (blocks event loop & crashes API under load).", fix: "V3: teamSize 2, sharp.concurrency(1), sRGB ICC preserved, deletes R2 garbage and frees bytes_reserved on FAILED." },
+      r2: { title: "Data Plane: Cloudflare R2 (10 GB Free Pilot → $0.015/GB Scale)", role: "Stores 450KB masters/, 250KB previews/, 35KB thumbnails/, optional deliverables/, and daily encrypted pg_dump backups/.", why: "$0 egress fees + ~735 KB total/photo fits 3 pilot studios (3GB each = ~12k photos) under 10 GB Free Tier (₹0/mo).", notAlt: "AWS S3 ($0.09/GB egress) or local VM disk (breaks browser direct upload & CDN speed).", fix: "V3: Added 24h AbortIncompleteMultipartUpload rule + 3 GB pilot quota lock + off-site encrypted DB backups." }
+    };
+
+    const TABLES = [
+      { name: "users", domain: "Identity & Tenancy", cols: "id UUID PK, email UNIQUE?, username UNIQUE?, password_hash (Argon2id), role, must_reset_password, status, created_at", idx: "Partial UNIQUE(email), Partial UNIQUE(username)", why: "Unified identity for Super Admin, Studio staff, and Client reviewers without plaintext passwords." },
+      { name: "refresh_tokens", domain: "Identity & Tenancy", cols: "id UUID PK, user_id FK, token_hash UNIQUE (SHA-256), family_id UUID, expires_at, revoked_at, created_at", idx: "INDEX(family_id), INDEX(user_id, expires_at)", why: "Enables 15-min Access JWTs with rotating refresh tokens and instant family revocation on token theft." },
+      { name: "devices", domain: "Identity & Tenancy", cols: "id UUID PK, user_id FK, device_type (WEB|MOBILE|DESKTOP), device_name, last_seen_at", idx: "INDEX(user_id)", why: "Tracks registered Studio Sync desktop machines and mobile devices for audit and security." },
+      { name: "studios", domain: "Identity & Tenancy", cols: "id UUID PK, name, slug UNIQUE, timezone (Asia/Kolkata), watermark_config JSONB, status, created_at", idx: "UNIQUE(slug)", why: "Root multi-tenant boundary. Every tenant record links back to studio_id." },
+      { name: "studio_members", domain: "Identity & Tenancy", cols: "id UUID PK, studio_id FK, user_id FK, member_role (OWNER|EDITOR), created_at", idx: "UNIQUE(studio_id, user_id)", why: "Allows a studio owner to add editors while enforcing role permissions per studio." },
+      { name: "subscription_plans", domain: "Billing & Quotas", cols: "id UUID PK, code UNIQUE, billing_cycle (MONTHLY|YEARLY|PER_WEDDING), price_inr, storage_limit_bytes BIGINT, retention_grace_days INT", idx: "UNIQUE(code)", why: "Separates commercial tier definitions from active studio subscriptions." },
+      { name: "subscriptions", domain: "Billing & Quotas", cols: "id UUID PK, studio_id FK, plan_id FK, status, starts_at, ends_at, grace_until, superseded_by_id", idx: "INDEX(studio_id, status, ends_at)", why: "Drives live-clock entitlement check so expired studios enter read-only mode without deleting photos." },
+      { name: "storage_usage", domain: "Billing & Quotas", cols: "studio_id UUID PK/FK, bytes_used BIGINT >=0, bytes_reserved BIGINT >=0, photo_count INT, updated_at", idx: "CHECK(bytes_used >= 0 AND bytes_reserved >= 0)", why: "Atomic bytes_reserved prevents parallel upload tabs from bypassing plan storage caps." },
+      { name: "clients", domain: "Wedding Domain", cols: "id UUID PK, studio_id FK, display_name, phone, notes, created_at", idx: "INDEX(studio_id, created_at DESC)", why: "V2 decoupled single user_id so a Client household cleanly links to multiple Project Reviewers." },
+      { name: "projects", domain: "Wedding Domain", cols: "id UUID PK, studio_id FK, client_id FK, title, delivery_mode (SYNC_ONLY|CLOUD_DELIVERABLES), selection_lifecycle, manifest_version INT, max_selections_limit", idx: "INDEX(studio_id, client_id)", why: "Tracks wedding state machine, explicit delivery contract, and immutable sync manifest versions." },
+      { name: "project_reviewers", domain: "Wedding Domain", cols: "id UUID PK, studio_id FK, client_id FK, project_id FK, user_id FK, role_label (BRIDE|GROOM|FAMILY), can_submit_final BOOL, access_expires_at", idx: "UNIQUE(project_id, user_id)", why: "Solves V1 cardinality bug: lets Bride, Groom, and Family have separate logins & selection rows." },
+      { name: "events", domain: "Wedding Domain", cols: "id UUID PK, studio_id FK, project_id FK, name, slug, sort_order", idx: "UNIQUE(project_id, slug)", why: "Models Haldi, Mehendi, Sangeet, Wedding, Reception hierarchy and preserves folder structure." },
+      { name: "galleries", domain: "Wedding Domain", cols: "id UUID PK, studio_id FK, event_id FK UNIQUE, watermark_enabled, allow_selection", idx: "UNIQUE(event_id)", why: "Per-event display and proofing lock configuration; auto-seeds reviewer permissions on create." },
+      { name: "gallery_permissions", domain: "Wedding Domain", cols: "id UUID PK, studio_id FK, gallery_id FK, user_id FK, can_view, can_select, can_download_deliverable", idx: "UNIQUE(gallery_id, user_id)", why: "Fine-grained event visibility (e.g., relatives can view Haldi without selecting Wedding)." },
+      { name: "photos", domain: "Media & Uploads", cols: "id UUID PK, studio_id FK, project_id FK, event_id FK, gallery_id FK, original_filename, relative_path, local_fingerprint_hash, master_object_key, preview_object_key, thumbnail_object_key, deliverable_object_key, master_size_bytes, preview_size_bytes, thumbnail_size_bytes, checksum_sha256, processing_status, sort_order", idx: "COMPOSITE(gallery_id, processing_status, sort_order, id) + UNIQUE(project_id, event_id, local_fingerprint_hash) WHERE != FAILED", why: "Keyset index guarantees p95 < 300ms at 10k photos; fingerprint index enables preflight deduplication." },
+      { name: "upload_sessions", domain: "Media & Uploads", cols: "id UUID PK, studio_id FK, project_id FK, event_id FK, photo_id FK, r2_upload_id, object_key, expected_bytes, part_size, total_parts, status, expires_at", idx: "INDEX(status, expires_at)", why: "Tracks R2 multipart upload IDs for crash resume, Cancel All aborts, and 15-min reaper cleanup." },
+      { name: "selections", domain: "Selection, Sync & Audit", cols: "id UUID PK, studio_id FK, project_id FK, photo_id FK, reviewer_user_id FK, status (UNMARKED|SELECTED|REVIEW|REJECTED), version INT, updated_at", idx: "UNIQUE(photo_id, reviewer_user_id), INDEX(project_id, reviewer_user_id, status)", why: "Supports 4-state client proofing + optimistic locking across concurrent reviewers." },
+      { name: "selection_versions", domain: "Selection, Sync & Audit", cols: "id UUID PK, selection_id FK, photo_id FK, reviewer_user_id FK, previous_status, new_status, version_number, changed_at", idx: "INDEX(selection_id, version_number)", why: "Immutable append-only audit log so selection decisions are recoverable and debuggable." },
+      { name: "idempotency_keys", domain: "Selection, Sync & Audit", cols: "id UUID PK, user_id FK, route_key, idempotency_key, status_code, response_json JSONB, expires_at", idx: "UNIQUE(user_id, route_key, idempotency_key)", why: "Prevents flaky 4G mobile retries from triggering false 409 VERSION_CONFLICT errors." },
+      { name: "delivery_records", domain: "Selection, Sync & Audit", cols: "id UUID PK, studio_id FK, project_id FK, unlocked_by_user_id FK, payment_note, unlocked_at, expires_at, revoked_at", idx: "INDEX(project_id, revoked_at)", why: "Formal audit record of when studio confirmed payment and unlocked client deliverables." },
+      { name: "sync_jobs", domain: "Selection, Sync & Audit", cols: "id UUID PK, studio_id FK, project_id FK, triggered_by_user_id FK, device_id FK, manifest_version, manifest_sha256, selected_count, status, created_at", idx: "INDEX(studio_id, project_id, created_at DESC)", why: "V2 added user/device/checksum columns to trace every offline Studio Sync extraction." },
+      { name: "audit_logs", domain: "Selection, Sync & Audit", cols: "id UUID PK, actor_user_id, studio_id?, action, resource_type, resource_id, metadata JSONB, ip_address, created_at", idx: "INDEX(studio_id, created_at DESC), INDEX(action, created_at DESC)", why: "Immutable security & compliance log for logins, renewals, credential resets, and unlocks." }
+    ];
+
+    const SECURITY_ROWS = [
+      { t: "1. Refresh token theft", v: "Replay stolen refresh token", d: "Hash SHA-256, rotate on use, revoke whole family_id on reuse", e: "API · DB" },
+      { t: "2. Suspension bypass", v: "15-min JWT still valid after ban", d: "Re-check studio.status & live ends_at on mutations & signing", e: "API · DB" },
+      { t: "3. Cross-tenant IDOR", v: "Guess another studio's UUID", d: "Every query forces WHERE id AND studio_id; returns 404 (not 403)", e: "API · DB" },
+      { t: "4. Malicious file upload", v: "evil.html / XSS .svg renamed .jpg", d: "Verify magic bytes in Worker & re-encode via Sharp (strip scripts)", e: "Worker" },
+      { t: "5. Fake-size quota abuse", v: "Lies expected_bytes = 1KB, puts 50MB", d: "Atomic bytes_reserved + HeadObject verify + R2 delete on mismatch", e: "API · R2" },
+      { t: "6. CDN cache busting (V2)", v: "Random query signatures = 0% cache", d: "Edge Media Worker validates HMAC token, caches private R2 by key", e: "Edge · R2" },
+      { t: "7. Premature original grab", v: "Client grabs 100MB before payment", d: "Private R2 + watermarked preview; unlock gate + SYNC_ONLY mode", e: "API · R2" },
+      { t: "8. 4G selection race (V2)", v: "Mobile retry triggers false 409", d: "Idempotency-Key cache + selections.version + selection_versions", e: "API · DB" },
+      { t: "9. Brute-force & capture", v: "Password guess & screenshots", d: "Argon2id + per-IP/user rate limit; Android FLAG_SECURE (Phase 2)", e: "API · App" }
+    ];
+
+    const SPRINTS = [
+      { n: "1 · Backend foundation", s: "Node 22, strict TS, Express 5, Pino, tests", g1: "npm test passes /healthz & 404 JSON", g2: "Invalid .env exits non-zero; 0 TS errors", hi: false },
+      { n: "2 · Database & identity", s: "22 tables, Argon2id, tenancy, live sub gate", g1: "Studio A cannot read Studio B (404)", g2: "Expired studio blocked (403); audit logged", hi: false },
+      { n: "3 · Studio ops & uploads", s: "Reviewers, events, R2 multipart, reaper", g1: "Preflight dedup + Cancel All abort pass", g2: "Atomic bytes_reserved holds under race", hi: false },
+      { n: "4 · Worker & selection", s: "Sharp worker, keyset gallery, idempotency", g1: "MILESTONE: Production Backend Done", g2: "p95 < 300ms @ 10k; concurrency races pass", hi: true },
+      { n: "5 · Web applications", s: "Next.js admin, uploader, mobile proofing", g1: "Playwright E2E wedding loop passes", g2: "Upload to selection to unlock verified", hi: false },
+      { n: "6 · Studio Sync & launch", s: "Tauri 2, Rust, SQLite, backups, pilot", g1: "Source 100% untouched; restore drill OK", g2: "k6 load verified; 2–3 pilot studios live", hi: false }
+    ];
+
+    // Theme Toggle
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const html = document.documentElement;
+      html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.tab-panel');
+    function activateTab(tabId) {
+      tabBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+      panels.forEach(p => p.classList.toggle('hidden', p.id !== 'panel-' + tabId));
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.tab)));
+
+    // HLD Inspector
+    const hldBody = document.getElementById('hld-inspector-body');
+    document.querySelectorAll('[data-hld]').forEach(el => {
+      el.addEventListener('click', () => {
+        const d = HLD_DETAILS[el.dataset.hld];
+        if (!d) return;
+        hldBody.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <strong style="font-size:15px;">${d.title}</strong>
+            <div><strong style="color:var(--muted-foreground);">Role:</strong> ${d.role}</div>
+            <div><strong style="color:var(--success);">Why This Choice:</strong> ${d.why}</div>
+            <div><strong style="color:var(--error);">Why NOT Alternatives:</strong> ${d.notAlt}</div>
+            <div><strong style="color:var(--primary);">V2 Upgrade:</strong> ${d.fix}</div>
+          </div>`;
+      });
+    });
+
+    // ERD Inspector
+    const erdBody = document.getElementById('erd-inspector-body');
+    function showTableDetail(tableName) {
+      const t = TABLES.find(x => x.name === tableName);
+      if (!t) return;
+      erdBody.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-family:monospace;font-size:15px;">${t.name}</strong>
+            <span class="badge">${t.domain}</span>
+          </div>
+          <div><strong style="color:var(--muted-foreground);">Columns:</strong><div class="codebox">${t.cols}</div></div>
+          <div><strong style="color:var(--warning);">Constraints &amp; Indexes:</strong><div class="codebox">${t.idx}</div></div>
+          <div><strong style="color:var(--success);">Architectural Why:</strong><p class="sub" style="margin-top:2px;">${t.why}</p></div>
+        </div>`;
+    }
+    document.querySelectorAll('[data-table]').forEach(el => el.addEventListener('click', () => showTableDetail(el.dataset.table)));
+
+    // Sequence Filter
+    document.querySelectorAll('.seq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.seq-btn').forEach(b => b.classList.toggle('btn-primary', b === btn));
+        const mode = btn.dataset.seq;
+        document.querySelectorAll('.seq-step').forEach(g => {
+          g.style.opacity = mode === 'all' ? '1' : (g.dataset.group === mode ? '1' : '0.18');
+        });
+      });
+    });
+
+    // Security SVG Rows
+    document.getElementById('security-svg-rows').innerHTML = SECURITY_ROWS.map((r, i) => {
+      const y = 56 + i * 56;
+      return `<g>
+        <rect x="20" y="${y}" width="265" height="46" rx="8" fill="var(--card)" stroke="var(--error)" stroke-width="1.3"/>
+        <text x="32" y="${y + 20}" class="svg-label">${r.t}</text>
+        <text x="32" y="${y + 37}" class="svg-sub">${r.v}</text>
+        <line x1="285" y1="${y + 23}" x2="313" y2="${y + 23}" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#sec-arr)"/>
+        <rect x="315" y="${y}" width="440" height="46" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="1.3"/>
+        <text x="327" y="${y + 28}" class="svg-sub" style="fill: var(--foreground)">${r.d}</text>
+        <line x1="755" y1="${y + 23}" x2="783" y2="${y + 23}" stroke="var(--muted-foreground)" stroke-width="1.4" marker-end="url(#sec-arr)"/>
+        <rect x="785" y="${y}" width="175" height="46" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.3"/>
+        <text x="872" y="${y + 28}" text-anchor="middle" class="svg-label">${r.e}</text>
+      </g>`;
+    }).join('');
+
+    // Sprint SVG Rows
+    document.getElementById('sprint-svg-rows').innerHTML = SPRINTS.map((sp, i) => {
+      const y = 40 + i * 80;
+      const arrowDown = i < SPRINTS.length - 1 ? `<line x1="230" y1="${y + 62}" x2="230" y2="${y + 78}" stroke="var(--muted-foreground)" stroke-width="1.5" marker-end="url(#sp-arr)"/>` : '';
+      return `<g>
+        <rect x="24" y="${y}" width="415" height="62" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6"/>
+        <text x="40" y="${y + 26}" class="svg-label">${sp.n}</text>
+        <text x="40" y="${y + 46}" class="svg-sub">${sp.s}</text>
+        <line x1="439" y1="${y + 31}" x2="513" y2="${y + 31}" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#sp-arr)"/>
+        <rect x="515" y="${y}" width="445" height="62" rx="10" fill="var(--card)" stroke="${sp.hi ? 'var(--warning)' : 'var(--success)'}" stroke-width="${sp.hi ? '2' : '1.5'}"/>
+        <text x="532" y="${y + 26}" class="svg-label">${sp.g1}</text>
+        <text x="532" y="${y + 46}" class="svg-sub">${sp.g2}</text>
+        ${arrowDown}
+      </g>`;
+    }).join('');
+
+    // Audit Diff
+    const auditGrid = document.getElementById('audit-grid');
+    function renderAudit(filter) {
+      const items = filter === 'ALL' ? AUDIT_FIXES : AUDIT_FIXES.filter(x => x.sev === filter);
+      auditGrid.innerHTML = items.map(item => `
+        <div class="subcard" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong>#${item.id} · ${item.title}</strong>
+            <span class="badge ${item.sev === 'CRITICAL' ? 'badge-err' : 'badge-warn'}">${item.sev}</span>
+          </div>
+          <div style="font-size:12px;"><strong style="color:var(--error);">V1 Flaw:</strong> <span style="color:var(--muted-foreground);">${item.flaw}</span></div>
+          <div style="font-size:12px;"><strong style="color:var(--success);">V2 Fix:</strong> ${item.fix}</div>
+          <div style="font-size:12px;color:var(--muted-foreground);"><strong>Rejected Alt:</strong> ${item.alt}</div>
+          <div style="font-size:12px;color:var(--primary);border-top:1px solid var(--card-border);padding-top:6px;"><strong>Next-Time Rule:</strong> ${item.lesson}</div>
+        </div>`).join('');
+    }
+    document.querySelectorAll('.audit-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.audit-filter').forEach(b => b.classList.toggle('btn-primary', b === btn));
+        renderAudit(btn.dataset.filter);
+      });
+    });
+
+    activateTab('hld');
+    renderAudit('ALL');
+    showTableDetail('photos');
+  </script>
+</body>
+</html>
